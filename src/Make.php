@@ -1167,7 +1167,7 @@ class Make
         $this->dom->addChild(
             $this->enderEmit,
             "fone",
-            trim($std->fone),
+            trim((string)$$std->fone),
             false,
             $identificador . "Telefone do Endereço do emitente"
         );
