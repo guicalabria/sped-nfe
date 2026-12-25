@@ -84,6 +84,8 @@ final class Make
 
     public const METHOD_CALCULATION_V1 = 1; //by values, calculate vItem and vNFTot
     public const METHOD_CALCULATION_V2 = 2; //by tags, calculate vItem and vNFTot
+    //data de emissão a partir da qual IBS, CBS e IS compõem o vItem/vNFTot (NT 2025.002 v1.62)
+    public const RTC_TAXES_IN_TOTAL_FROM = '2027-03-01';
 
     protected int $schema; //esta propriedade da classe estabelece qual é a versão do schema sendo considerado
     protected int $tpAmb = 2;

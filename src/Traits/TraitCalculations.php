@@ -16,20 +16,40 @@ use DOMElement;
 trait TraitCalculations
 {
     /**
-     * Ano da data de emissão (dhEmi) da nota, usado nas regras que dependem do ano
-     * (ex.: IBS, CBS e IS compõem o vItem somente a partir de 2027 - NT 2026.008, RV VB01-10/VB01-20)
+     * Ano da data de emissão (dhEmi) da nota
      * Sem a tag ide/dhEmi usa o ano corrente
      * @return int
      */
     protected function getEmissionYear(): int
     {
+        return (int) substr($this->getEmissionDate(), 0, 4);
+    }
+
+    /**
+     * Data da emissão (dhEmi) da nota no formato AAAA-MM-DD, usada nas regras que dependem da data
+     * Sem a tag ide/dhEmi usa a data corrente
+     * @return string
+     */
+    protected function getEmissionDate(): string
+    {
         if (!empty($this->ide)) {
             $dhEmi = $this->ide->getElementsByTagName('dhEmi')->item(0)->nodeValue ?? '';
-            if (preg_match('/^(\d{4})-/', $dhEmi, $match)) {
-                return (int) $match[1];
+            if (preg_match('/^(\d{4}-\d{2}-\d{2})/', $dhEmi, $match)) {
+                return $match[1];
             }
         }
-        return (int) date('Y');
+        return date('Y-m-d');
+    }
+
+    /**
+     * Indica se IBS, CBS e IS compõem o vItem/vNFTot (NT 2026.008, RV VB01-10/VB01-20)
+     * Até 28/02/2027 os valores são apenas para testes e não compõem o valor a pagar
+     * (prorrogação da Reforma Tributária para 01/03/2027 - NT 2025.002 v1.62, Observação 2)
+     * @return bool
+     */
+    protected function isRTCTaxesInTotal(): bool
+    {
+        return $this->getEmissionDate() >= self::RTC_TAXES_IN_TOTAL_FROM;
     }
 
     /**
@@ -42,7 +62,7 @@ trait TraitCalculations
     protected function calculateTtensValues1()
     {
         $this->stdTot->vNFTotCalculated = 0;
-        $year = $this->getEmissionYear();
+        $includeRTC = $this->isRTCTaxesInTotal();
         foreach ($this->aVItem as $nItem => $data) {
             $value = 0;
             if (empty($data['tpOp']) || $data['tpOp'] != 2) {
@@ -61,7 +81,7 @@ trait TraitCalculations
                 $value -= (($data['indDeduzDeson'] ?? 0) == 1) ? ($data['vICMSDeson'] ?? 0) : 0;
                 $value += (($data['indSomaPISST'] ?? 0) == 1) ? ($data['vPISST'] ?? 0) : 0;
                 $value += (($data['indSomaCOFINSST'] ?? 0) == 1) ? ($data['vCOFINSST'] ?? 0) : 0;
-                if ($year >= 2027) {
+                if ($includeRTC) {
                     $value += ($data['vIBS'] ?? 0)
                         + ($data['vCBS'] ?? 0)
                         + ($data['vIS'] ?? 0)
@@ -82,7 +102,7 @@ trait TraitCalculations
                 $value -= (($data['indDeduzDeson'] ?? 0) == 1) ? ($data['vICMSDeson'] ?? 0) : 0;
                 $value += (($data['indSomaPISST'] ?? 0) == 1) ? ($data['vPISST'] ?? 0) : 0;
                 $value += (($data['indSomaCOFINSST'] ?? 0) == 1) ? ($data['vCOFINSST'] ?? 0) : 0;
-                if ($year >= 2027) {
+                if ($includeRTC) {
                     $value += ($data['vIBS'] ?? 0)
                         + ($data['vCBS'] ?? 0)
                         + ($data['vIS'] ?? 0);
@@ -101,7 +121,7 @@ trait TraitCalculations
      */
     protected function calculateTtensValues2(DOMElement $det)
     {
-        $year = $this->getEmissionYear();
+        $includeRTC = $this->isRTCTaxesInTotal();
         $item = $det->getAttribute('nItem');
         $indTot = $det->getElementsByTagName("indTot")->item(0)->nodeValue;
         $veicProd = $det->getElementsByTagName("veicProd")->item(0) ?? null;
@@ -239,7 +259,7 @@ trait TraitCalculations
                 + $vServ  //não reconheço esse campo no xml
                 + $vPISST //vPIS se indSomaPISST = 1
                 + $vCOFINSST; //vCOFINS se indSomaCOFINSST = 1
-            if ($year >= 2027) {
+            if ($includeRTC) {
                 $vitem += $vIBS
                     + $vCBS
                     + $vIS
@@ -260,7 +280,7 @@ trait TraitCalculations
                 + $vServ
                 + $vPISST
                 + $vCOFINSST;
-            if ($year >= 2027) {
+            if ($includeRTC) {
                 $vitem += $vIBS
                     + $vCBS
                     + $vIS;

@@ -1687,13 +1687,18 @@ class TraitsCoverageTest extends TestCase
         return [
             '2026 metodo V1' => ['2026-12-31T10:00:00-03:00', Make::METHOD_CALCULATION_V1, '100.00'],
             '2026 metodo V2' => ['2026-12-31T10:00:00-03:00', Make::METHOD_CALCULATION_V2, '100.00'],
-            '2027 metodo V1' => ['2027-01-04T10:00:00-03:00', Make::METHOD_CALCULATION_V1, '101.00'],
-            '2027 metodo V2' => ['2027-01-04T10:00:00-03:00', Make::METHOD_CALCULATION_V2, '101.00'],
+            'jan/2027 metodo V1' => ['2027-01-04T10:00:00-03:00', Make::METHOD_CALCULATION_V1, '100.00'],
+            'jan/2027 metodo V2' => ['2027-01-04T10:00:00-03:00', Make::METHOD_CALCULATION_V2, '100.00'],
+            '28/02/2027 metodo V1' => ['2027-02-28T23:59:00-03:00', Make::METHOD_CALCULATION_V1, '100.00'],
+            '28/02/2027 metodo V2' => ['2027-02-28T23:59:00-03:00', Make::METHOD_CALCULATION_V2, '100.00'],
+            '01/03/2027 metodo V1' => ['2027-03-01T00:00:00-03:00', Make::METHOD_CALCULATION_V1, '101.00'],
+            '01/03/2027 metodo V2' => ['2027-03-01T00:00:00-03:00', Make::METHOD_CALCULATION_V2, '101.00'],
         ];
     }
 
     /**
-     * IBS, CBS e IS compõem o vItem/vNFTot a partir de 2027 pela data de emissão (dhEmi), não pela data do servidor
+     * IBS, CBS e IS compõem o vItem/vNFTot a partir de 01/03/2027 pela data de emissão (dhEmi), não pela data do servidor
+     * (prorrogação da Reforma Tributária - NT 2025.002 v1.62)
      * @dataProvider anoEmissaoMetodoCalculoProvider
      */
     public function test_getXML_vItem_soma_IBSCBS_pelo_ano_da_emissao(
